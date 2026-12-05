@@ -1,5 +1,5 @@
 
-if !exists('g:bss_java_fix') || !g:bss_markdown_fix
+if !exists('g:bss_java_fix') || !g:bss_java_fix
   finish
 endif
 
