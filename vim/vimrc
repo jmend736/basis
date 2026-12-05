@@ -311,6 +311,7 @@ digraphs .. 183  " center dot
 digraphs T- 8866  " Turnstile (right) |-
 digraphs -T 8867  " Turnstile (left) -|
 digraphs =v 8659  " Downwards double arrow
+digraphs v* 981  " varphi
 
 " Themes
 colorscheme gruvbox
@@ -346,6 +347,8 @@ endif
 
 let g:html_dynamic_folds = v:true
 
+let g:markdown_fenced_languages = ['python', 'java']
+
 let g:ycm_auto_trigger = 1
 let g:ycm_disable_signature_help = 1
 let g:ycm_key_list_select_completion = ['<C-n>', '<Down>']
@@ -353,8 +356,8 @@ let g:ycm_key_list_previous_completion = ['<C-p>', '<Up>']
 
 let g:slime_target = "tmux"
 
-" Will disable indent-based markdown code blocks
-let g:bss_markdown_fix = 1
+let g:bss_markdown_indent = 0
+let g:bss_markdown_colors = 1
 
 let g:bss_java_fix = 1
 
@@ -981,7 +984,7 @@ augroup END
 
 augroup ft_markdown
     autocmd!
-    autocmd FileType markdown set textwidth=72 smartindent autoindent
+    autocmd FileType markdown set textwidth=72 autoindent nocindent nosmartindent 
     autocmd FileType markdown set cinwords+=:
 
     autocmd FileType markdown nnoremap <buffer> ]h :<c-u>call search('\v^#+ ', 'Wz')<cr>
@@ -1009,26 +1012,6 @@ augroup ft_markdown
           \   ))<cr>
 
     autocmd FileType markdown command! JmMdQuotesAsComments match GruvboxFg3 /^\s*>.*/
-
-    if !exists('g:bss_markdown_fix') || !g:bss_markdown_fix
-      " Disable indent-based code blocks, this enables arbitrarily deep
-      " indentation of lists
-      autocmd FileType markdown syntax clear markdownCodeBlock
-      autocmd FileType markdown syntax region markdownCodeBlock matchgroup=markdownCodeDelimiter start="^\s*\z(`\{3,\}\).*$" end="^\s*\z1\ze\s*$" keepend
-      autocmd FileType markdown syntax region markdownCodeBlock matchgroup=markdownCodeDelimiter start="^\s*\z(\~\{3,\}\).*$" end="^\s*\z1\ze\s*$" keepend
-
-      " Fix up the colors
-      autocmd FileType markdown highlight link markdownH1 GruvboxRedBold
-      autocmd FileType markdown highlight link markdownH2 GruvboxBlueBold
-      autocmd FileType markdown highlight link markdownH3 GruvboxGreenBold
-      autocmd FileType markdown highlight link markdownH4 GruvboxPurpleBold
-
-      " Ensure bold/italics are highlighted
-      autocmd FileType markdown highlight link markdownBold GruvboxFg4
-      autocmd FileType markdown highlight link markdownBoldDelimiter GruvboxFg4
-      autocmd FileType markdown highlight link markdownItalic GruvboxFg2
-      autocmd FileType markdown highlight link markdownItalicDelimiter GruvboxFg2
-    endif
 augroup END
 
 augroup ft_vim

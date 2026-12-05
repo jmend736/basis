@@ -4,15 +4,13 @@
 " -   Disable indented code blocks
 "
 
-if !exists('g:bss_markdown_fix') || !g:bss_markdown_fix
-  finish
+if exists('g:bss_markdown_indent') && g:bss_markdown_indent
+  syntax clear markdownCodeBlock
+  syntax region markdownCodeBlock matchgroup=markdownCodeDelimiter start="^\s*\z(`\{3,\}\).*$" end="^\s*\z1\ze\s*$" keepend
+  syntax region markdownCodeBlock matchgroup=markdownCodeDelimiter start="^\s*\z(\~\{3,\}\).*$" end="^\s*\z1\ze\s*$" keepend
 endif
 
-syntax clear markdownCodeBlock
-syntax region markdownCodeBlock matchgroup=markdownCodeDelimiter start="^\s*\z(`\{3,\}\).*$" end="^\s*\z1\ze\s*$" keepend
-syntax region markdownCodeBlock matchgroup=markdownCodeDelimiter start="^\s*\z(\~\{3,\}\).*$" end="^\s*\z1\ze\s*$" keepend
-
-if exists('g:gruvbox_bold')
+if exists('g:bss_markdown_colors') && g:bss_markdown_colors && exists('g:gruvbox_bold')
   highlight link markdownH1 GruvboxRedBold
   highlight link markdownH2 GruvboxBlueBold
   highlight link markdownH3 GruvboxGreenBold
