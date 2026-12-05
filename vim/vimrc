@@ -984,7 +984,7 @@ augroup END
 
 augroup ft_markdown
     autocmd!
-    autocmd FileType markdown set textwidth=72 autoindent nocindent nosmartindent 
+    autocmd FileType markdown set textwidth=72 autoindent nocindent nosmartindent
     autocmd FileType markdown set cinwords+=:
 
     autocmd FileType markdown nnoremap <buffer> ]h :<c-u>call search('\v^#+ ', 'Wz')<cr>
