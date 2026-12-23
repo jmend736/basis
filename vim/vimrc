@@ -133,8 +133,8 @@ Plug 'scrooloose/nerdtree'
 Plug 'godlygeek/tabular'
 if g:jm_vimrc.has_python
   Plug 'SirVer/ultisnips'
-  Plug 'Valloric/YouCompleteMe'
 endif
+Plug 'yegappan/lsp'
 Plug 'honza/vim-snippets'
 Plug 'junegunn/fzf', {'do': {-> fzf#install()}}
 Plug 'junegunn/fzf.vim'
@@ -157,7 +157,6 @@ Plug 'google/vim-maktaba'
 Plug 'google/vim-codefmt'
 Plug 'google/vim-glaive'
 Plug 'frazrepo/vim-rainbow'
-Plug 'AndrewRadev/splitjoin.vim' " gS gJ
 Plug 'AndrewRadev/linediff.vim'
 Plug 'shiracamus/vim-syntax-x86-objdump-d'
 if isdirectory('$OCAML_OCP_INDENT')
@@ -184,6 +183,8 @@ endif
 " -> https://github.com/bazelbuild/vim-ft-bzl/commit/941fb142f604c254029c2a0852ea7578f08de91a
 " Plug 'nelstrom/vim-markdown-folding'
 " Plug 'romainl/vim-devdocs'
+" Plug 'AndrewRadev/splitjoin.vim' " gS gJ
+" Plug 'Valloric/YouCompleteMe'
 
 "" Plugins to check out:
 " Plug 'liuchengxu/vista.vim'
@@ -349,10 +350,35 @@ let g:html_dynamic_folds = v:true
 
 let g:markdown_fenced_languages = ['python', 'java']
 
-let g:ycm_auto_trigger = 1
-let g:ycm_disable_signature_help = 1
-let g:ycm_key_list_select_completion = ['<C-n>', '<Down>']
-let g:ycm_key_list_previous_completion = ['<C-p>', '<Up>']
+let g:lsp_options = #{
+      \   autoHighlightDiags: v:true,
+      \ }
+
+let g:lsp_servers = [#{
+      \   name: 'jdtls',
+      \   filetype: ['java'],
+      \   path: '/opt/homebrew/bin/jdtls',
+      \   rootSearch: ['.project', 'pom.xml', 'build.gradle', 'Makefile', '.git/'],
+      \   initializationOptions: #{
+      \     settings: #{
+      \       java: #{
+      \         completion: #{
+      \           filteredTypes: [
+      \             "com.sun.*",
+      \             "java.awt.*",
+      \             "javax.awt.*",
+      \             "javax.swing.*",
+      \             "jdk.*",
+      \             "sun.*",
+      \           ]
+      \         }
+      \       }
+      \     }
+      \   }
+      \ }]
+
+autocmd User LspSetup call LspOptionsSet(g:lsp_options)
+autocmd User LspSetup call LspAddServer(g:lsp_servers)
 
 let g:slime_target = "tmux"
 
@@ -513,13 +539,11 @@ let g:jm_vimrc.docs.mappings["C-W !"] =
       \ 'Toggle buflisted'
 nnoremap <C-W>l :set buflisted!<cr>
 
-nnoremap <space>c  :YcmCompleter GetType<cr>
-nnoremap <space>cq :YcmCompleter GoToDocumentOutline<cr>
-nnoremap <space>cc :YcmCompleter GoToCallers<cr>
-nnoremap <space>cC :YcmCompleter GoToDefinition<cr>
-nnoremap <space>cf :YcmCompleter FixIt<cr>
-nnoremap <space>cd :YcmCompleter GetDoc<cr>
-nnoremap <space>ct :YcmCompleter GetType<cr>
+nnoremap <space>c  :LspHover<cr>
+nnoremap <space>cq :LspOutline<cr>
+nnoremap <space>cc :LspIncomingCalls<cr>
+nnoremap <space>cC :LspOutgoingCalls<cr>
+nnoremap <space>cd :LspDiagHere<cr>
 
 let g:jm_vimrc.docs.mappings["<space>T"] =
       \ 'Go to java test (and maybe make it)'
@@ -737,32 +761,53 @@ function! s:MakeOrSetupExt(makefile) abort
   call writefile(l:lines, 'Makefile')
 endfunction
 
-let g:jm_vimrc.docs.commands['SetupYcmClasspath'] =
-      \ 'Create .ycm_extra_conf.py with CLASSPATH'
-command! -bang SetupYcmClasspath
-      \ call s:SetupYcmClasspath($CLASSPATH)
-function! s:SetupYcmClasspath(classpath) abort
+let g:jm_vimrc.docs.commands['SetupProjectClasspath'] =
+      \ 'Create .project and .classpath with CLASSPATH'
+command! -nargs=1 -bang SetupProjectClasspath
+      \ call s:SetupProjectClasspath(<q-args>, $CLASSPATH)
+function! s:SetupProjectClasspath(name, classpath) abort
   let l:classpath = split(a:classpath, ':')
-  let l:lines = s:GenerateYcm(l:classpath)
-  if filereadable('.ycm_extra_conf.py')
-    throw 'ERROR(FileExists): .ycm_extra_conf.py already exists!'
+  call s:WriteNewFile('.project', s:GenerateProject(a:name))
+  call s:WriteNewFile('.classpath', s:GenerateClasspath(l:classpath))
+endfunction
+
+function! s:WriteNewFile(fname, lines) abort
+  if filereadable(a:fname)
+    throw $'ERROR(FileExists): {a:fname} already exists!'
   else
-    call writefile(l:lines, '.ycm_extra_conf.py')
-    YcmRestartServer
+    call writefile(a:lines, a:fname)
   endif
 endfunction
-function! s:GenerateYcm(classpath) abort
-  let l:path = a:classpath
-        \->map('string(v:val)')
-        \->join(", ")
+
+function! s:GenerateProject(name) abort
   let l:lines =<< eval trim END
-    def Settings(**kwargs):
-        if kwargs["language"] == "java":
-            return {{
-                "ls": {{
-                  "java.project.referencedLibraries": [{l:path}]
-                }}
-            }}
+    <?xml version="1.0" encoding="UTF-8"?>
+    <projectDescription>
+      <name>{a:name}</name>
+      <buildSpec>
+        <buildCommand><name>org.eclipse.jdt.core.javabuilder</name></buildCommand>
+      </buildSpec>
+      <natures>
+        <nature>org.eclipse.jdt.core.javanature</nature>
+      </natures>
+    </projectDescription>
+  END
+  return l:lines
+endfunction
+
+function! s:GenerateClasspath(classpath) abort
+  let l:classpath_entries = a:classpath
+        \->mapnew({i, v -> $'<classpathentry kind="lib" path="{v}"/>'})
+        \->join("\n")
+  let l:lines =<< eval trim END
+    <?xml version="1.0" encoding="UTF-8"?>
+    <classpath>
+      <classpathentry kind="src" path="java"/>
+      <classpathentry kind="src" path="javatests"/>
+      {l:classpath_entries}
+      <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+      <classpathentry kind="output" path="bin"/>
+    </classpath>
   END
   return l:lines
 endfunction
@@ -928,9 +973,10 @@ augroup ft_java
           \ :Term ./gradlew run<cr>
     autocmd FileType java let b:surround_99 = "{@code \r}"
     autocmd FileType java nnoremap <silent> <buffer> gd
-          \ :YcmCompleter GoToDefinition<cr>
+          \ :LspGotoDefinition<cr>
     autocmd FileType java nnoremap <silent> <buffer> gD
-          \ :YcmCompleter GoToReferences<cr>
+          \ :LspPeekReferences<cr>
+
 augroup END
 
 augroup ft_kotlin
@@ -951,9 +997,9 @@ augroup ft_kotlin
     autocmd FileType kotlin nnoremap <space>f :FormatCode<cr>
     autocmd FileType kotlin vnoremap <space>f :FormatLines<cr>
     autocmd FileType kotlin nnoremap <silent> <buffer> gd
-          \ :YcmCompleter GoToDefinition<cr>
+          \ :LspGotoDefinition<cr>
     autocmd FileType kotlin nnoremap <silent> <buffer> gD
-          \ :YcmCompleter GoToReferences<cr>
+          \ :LspPeekReferences<cr>
 augroup END
 
 augroup ft_jar
