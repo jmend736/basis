@@ -357,7 +357,7 @@ let g:lsp_options = #{
 let g:lsp_servers = [#{
       \   name: 'jdtls',
       \   filetype: ['java'],
-      \   path: '/opt/homebrew/bin/jdtls',
+      \   path: exepath('jdtls'),
       \   rootSearch: ['.project', 'pom.xml', 'build.gradle', 'Makefile', '.git/'],
       \   initializationOptions: #{
       \     settings: #{
