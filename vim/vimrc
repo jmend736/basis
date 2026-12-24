@@ -354,11 +354,18 @@ let g:lsp_options = #{
       \   autoHighlightDiags: v:true,
       \ }
 
+" LSP Options
+"
+" Additional options for jdtls initializationOptions:
+"
+" -   settings.java.eclipse.downloadSources: Boolean
+"
 let g:lsp_servers = [#{
       \   name: 'jdtls',
       \   filetype: ['java'],
       \   path: exepath('jdtls'),
       \   rootSearch: ['.project', 'pom.xml', 'build.gradle', 'Makefile', '.git/'],
+      \   runIfSearch: ['.enable_jdtls'],
       \   initializationOptions: #{
       \     settings: #{
       \       java: #{
