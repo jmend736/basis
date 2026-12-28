@@ -354,6 +354,10 @@ let g:lsp_options = #{
       \   autoHighlightDiags: v:true,
       \ }
 
+" Deal with auto-pairs incompatibilities
+"let g:lsp_options.showSignature = v:false
+"let g:lsp_options.noNewlineInCompletion = v:true
+
 " LSP Options
 "
 " Additional options for jdtls initializationOptions:
@@ -551,6 +555,8 @@ nnoremap <space>cq :LspOutline<cr>
 nnoremap <space>cc :LspIncomingCalls<cr>
 nnoremap <space>cC :LspOutgoingCalls<cr>
 nnoremap <space>cd :LspDiagHere<cr>
+nnoremap <space>ca :LspCodeAction<cr>
+nnoremap <space>cf :LspAutoFix<cr>
 
 let g:jm_vimrc.docs.mappings["<space>T"] =
       \ 'Go to java test (and maybe make it)'
@@ -1274,36 +1280,31 @@ let g:jm_vimrc.docs.commands['MavenSearch'] =
 command! -nargs=1 MavenSearch call <SID>MavenSearch(<q-args>)
 command! -nargs=1 M MavenSearch <args>
 function! s:MavenSearch(query) abort
-  const l:request = {
-        \   "page": 0,
-        \   "size": 20,
-        \   "searchTerm": a:query,
-        \   "filter": []
-        \ }
   const l:query_url =
-        \ 'https://central.sonatype.com/api/internal/browse/components'
+        \ $'https://search.maven.org/solrsearch/select?q={a:query}&start=0&rows=20'
 
   const l:query_cmd = join([
         \   g:jm_vimrc.deps.curl,
         \   '-s',
-        \   l:query_url,
-        \   '--json',
-        \   shellescape(json_encode(l:request))
+        \   '--url',
+        \   $"'{l:query_url}'",
+        \   '-H',
+        \   "'accept: application/json'"
         \ ])
 
   let l:msg = system(l:query_cmd)
   let l:resp = json_decode(l:msg)
 
-  if l:resp.totalResultCount == 0
+  if l:resp.response.numFound == 0
     echom "None found!"
     return
   endif
-  let l:components = l:resp.components
+  let l:docs = l:resp.response.docs
   const l:mappings = {
         \   '<cr>': [function("s:MInsert")->get("name"), 'Close', 'Insert below'],
         \   'D': [function("s:MDownload")->get("name"), 'Close', 'Insert below'],
         \ }
-  call maktaba#ui#selector#Create(map(l:components, 'v:val.namespace .. ":" .. v:val.name .. ":" ..  v:val.latestVersionInfo.version'))
+  call maktaba#ui#selector#Create(map(l:docs, 'v:val.g .. ":" .. v:val.a .. ":" ..  v:val.latestVersion'))
         \.WithMappings(l:mappings)
         \.Show()
 endfunction
