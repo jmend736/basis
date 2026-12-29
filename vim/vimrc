@@ -1131,11 +1131,14 @@ augroup ft_coq
 augroup END
 
 " Restore view when switching buffers
-augroup cfg_bufview
-  autocmd!
-  autocmd BufLeave * let b:winview = winsaveview()
-  autocmd BufEnter * if exists('b:winview') | call winrestview(b:winview) | endif
-augroup END
+"
+" WARNING: This breaks Tagbar <Enter> functionality.
+"
+" augroup cfg_bufview
+"   autocmd!
+"   autocmd BufLeave * let b:winview = winsaveview()
+"   autocmd BufEnter * if exists('b:winview') | call winrestview(b:winview) | endif
+" augroup END
 
 " Use quickfix window when using :make
 augroup cfg_quickfix_fix
