@@ -21,3 +21,9 @@ if exists('g:bss_markdown_colors') && g:bss_markdown_colors && exists('g:gruvbox
   highlight link markdownItalic GruvboxFg2
   highlight link markdownItalicDelimiter GruvboxFg2
 endif
+
+if exists('g:bss_markdown_definitions') && g:bss_markdown_definitions
+  let &l:formatlistpat .= '\|^\s*:\s\+'
+  setlocal comments+=fb::
+  setlocal formatoptions+=nro
+endif

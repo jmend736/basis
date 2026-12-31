@@ -381,6 +381,7 @@ let g:lsp_servers = [#{
       \             "javax.swing.*",
       \             "jdk.*",
       \             "sun.*",
+      \             "autovalue.shaded.*",
       \           ]
       \         }
       \       }
@@ -391,10 +392,16 @@ let g:lsp_servers = [#{
 autocmd User LspSetup call LspOptionsSet(g:lsp_options)
 autocmd User LspSetup call LspAddServer(g:lsp_servers)
 
+let g:jm_vimrc.docs.commands['EnableJdtls'] =
+      \ 'Create .enable_jdtls file'
+command! EnableJdtls
+      \ eval filereadable('.enable_jdtls') || writefile([], '.enable_jdtls')
+
 let g:slime_target = "tmux"
 
 let g:bss_markdown_indent = 0
 let g:bss_markdown_colors = 1
+let g:bss_markdown_definitions = 1
 
 let g:bss_java_fix = 1
 
@@ -549,6 +556,8 @@ nmap <leader>O :<C-u>!open %<cr>
 let g:jm_vimrc.docs.mappings["C-W !"] =
       \ 'Toggle buflisted'
 nnoremap <C-W>l :set buflisted!<cr>
+
+nnoremap <space><space>  :LspHover<cr>
 
 nnoremap <space>c  :LspHover<cr>
 nnoremap <space>cq :LspOutline<cr>
