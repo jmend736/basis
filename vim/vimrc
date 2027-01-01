@@ -785,12 +785,11 @@ endfunction
 
 let g:jm_vimrc.docs.commands['SetupProjectClasspath'] =
       \ 'Create .project and .classpath with CLASSPATH'
-command! -nargs=1 -bang SetupProjectClasspath
-      \ call s:SetupProjectClasspath(<q-args>, $CLASSPATH)
-function! s:SetupProjectClasspath(name, classpath) abort
-  let l:classpath = split(a:classpath, ':')
-  call s:WriteNewFile('.project', s:GenerateProject(a:name))
-  call s:WriteNewFile('.classpath', s:GenerateClasspath(l:classpath))
+command! -nargs=? -bang SetupProjectClasspath
+      \ call s:SetupProjectClasspath(<q-args>)
+function! s:SetupProjectClasspath(name) abort
+  call s:WriteNewFile('.project', bss#jdt#Project(a:name)->bss#xml#RenderTag())
+  call s:WriteNewFile('.classpath', bss#jdt#Classpath()->bss#xml#RenderTag())
 endfunction
 
 function! s:WriteNewFile(fname, lines) abort
@@ -799,39 +798,6 @@ function! s:WriteNewFile(fname, lines) abort
   else
     call writefile(a:lines, a:fname)
   endif
-endfunction
-
-function! s:GenerateProject(name) abort
-  let l:lines =<< eval trim END
-    <?xml version="1.0" encoding="UTF-8"?>
-    <projectDescription>
-      <name>{a:name}</name>
-      <buildSpec>
-        <buildCommand><name>org.eclipse.jdt.core.javabuilder</name></buildCommand>
-      </buildSpec>
-      <natures>
-        <nature>org.eclipse.jdt.core.javanature</nature>
-      </natures>
-    </projectDescription>
-  END
-  return l:lines
-endfunction
-
-function! s:GenerateClasspath(classpath) abort
-  let l:classpath_entries = a:classpath
-        \->mapnew({i, v -> $'<classpathentry kind="lib" path="{v}"/>'})
-        \->join("\n")
-  let l:lines =<< eval trim END
-    <?xml version="1.0" encoding="UTF-8"?>
-    <classpath>
-      <classpathentry kind="src" path="java"/>
-      <classpathentry kind="src" path="javatests"/>
-      {l:classpath_entries}
-      <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
-      <classpathentry kind="output" path="bin"/>
-    </classpath>
-  END
-  return l:lines
 endfunction
 
 let g:jm_vimrc.docs.commands['SetupOcamlformat'] =

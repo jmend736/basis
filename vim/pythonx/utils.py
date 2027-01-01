@@ -11,5 +11,5 @@ def maybe_autoload(fn):
         return ''
     [before, _, after] = P.partition('/autoload/')
     ctx = after.strip('/').replace('/', '#')
-    ctx = re.sub('\.vim$', '', ctx)
+    ctx = re.sub('\\.vim$', '', ctx)
     return ctx + '#'
