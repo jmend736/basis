@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Julian Mendoza
+# Copyright (c) 2027 Julian Mendoza
 #
 # MIT License
 #
