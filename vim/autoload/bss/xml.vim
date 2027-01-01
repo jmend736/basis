@@ -15,7 +15,7 @@ function! bss#xml#RenderTag(tag, top=v:true) abort
     return l:header + [$'<{a:tag.name}{s:NonEmptySpace(l:args)}{l:args}/>']
   elseif type(a:tag.nest) is v:t_string
     return l:header + [
-          \   $'<{a:tag.name}{s:NonEmptySpace(l:args)}{l:args}>{a:tag.nest}<{a:tag.name}/>',
+          \   $'<{a:tag.name}{s:NonEmptySpace(l:args)}{l:args}>{a:tag.nest}</{a:tag.name}>',
           \ ]
   else
     let l:nested_tags = type(a:tag.nest) is v:t_dict ? [a:tag.nest] : a:tag.nest
@@ -23,7 +23,7 @@ function! bss#xml#RenderTag(tag, top=v:true) abort
     let l:nested_tag_indent = '  '
     let l:nested_tag_prefix = s:NonEmptySpace(l:rendered_nested_tags, l:nested_tag_indent)
     let l:tag_prefix = [$'<{a:tag.name}{s:NonEmptySpace(l:args)}{l:args}>']
-    let l:tag_suffix = [$'<{a:tag.name}/>']
+    let l:tag_suffix = [$'</{a:tag.name}>']
     return l:header
           \ + l:tag_prefix
           \ + map(

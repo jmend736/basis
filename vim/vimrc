@@ -566,6 +566,8 @@ nnoremap <space>cC :LspOutgoingCalls<cr>
 nnoremap <space>cd :LspDiagHere<cr>
 nnoremap <space>ca :LspCodeAction<cr>
 nnoremap <space>cf :LspAutoFix<cr>
+nnoremap [d :LspDiag prev<cr>
+nnoremap ]d :LspDiag next<cr>
 
 let g:jm_vimrc.docs.mappings["<space>T"] =
       \ 'Go to java test (and maybe make it)'
@@ -791,6 +793,11 @@ function! s:SetupProjectClasspath(name) abort
   call s:WriteNewFile('.project', bss#jdt#Project(a:name)->bss#xml#RenderTag())
   call s:WriteNewFile('.classpath', bss#jdt#Classpath()->bss#xml#RenderTag())
 endfunction
+
+let g:jm_vimrc.docs.commands['SetupEnableJdtls'] =
+      \ 'Create .enable_jdtls'
+command! -bang SetupEnableJdtls
+      \ call s:WriteNewFile('.enable_jdtls', [])
 
 function! s:WriteNewFile(fname, lines) abort
   if filereadable(a:fname)

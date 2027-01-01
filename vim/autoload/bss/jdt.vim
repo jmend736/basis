@@ -17,8 +17,8 @@ function! bss#jdt#Project(name = 'pg') abort
   let l:name = empty(a:name) ? 'pg' : a:name
   let l:tag = bss#xml#TagN('projectDescription', [
         \   bss#xml#TagN('name', l:name),
-        \   bss#xml#TagN('buildSpec', bss#xml#TagN('buildCommand', 'org.eclipse.jdt.core.javabuilder')),
-        \   bss#xml#TagN('nature', bss#xml#TagN('nature', 'org.eclipse.jdt.core.javanature')),
+        \   bss#xml#TagN('buildSpec', bss#xml#TagN('buildCommand', bss#xml#TagN('name', 'org.eclipse.jdt.core.javabuilder'))),
+        \   bss#xml#TagN('natures', bss#xml#TagN('nature', 'org.eclipse.jdt.core.javanature')),
         \ ])
   return l:tag
 endfunction

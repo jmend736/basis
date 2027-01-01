@@ -1,13 +1,13 @@
 function gradle-init
     argparse 'g/gradle=' 'j/java=' 'p/package=' 'd/dsl=' -- $argv
 
-    set -l GRADLE_VERSIONS 9.1.0
+    set -l GRADLE_VERSIONS 9.9.4
     set -l GRADLE_VERSION $GRADLE_VERSIONS[1]
     if set -q _flag_gradle
         set GRADLE_VERSION $_flag_gradle
     end
 
-    set -l JAVA_VERSIONS 21 25 17
+    set -l JAVA_VERSIONS 27 25 21 17
     set -l JAVA_VERSION $JAVA_VERSIONS[1]
     if set -q _flag_java
         set JAVA_VERSION $_flag_java
