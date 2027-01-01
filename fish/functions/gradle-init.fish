@@ -1,6 +1,10 @@
 function gradle-init
     argparse 'g/gradle=' 'j/java=' 'p/package=' 'd/dsl=' -- $argv
 
+    if test $PWD = $HOME
+        echo 'Not running gradle in home!'
+    end
+
     set -l GRADLE_VERSIONS 9.9.4
     set -l GRADLE_VERSION $GRADLE_VERSIONS[1]
     if set -q _flag_gradle
