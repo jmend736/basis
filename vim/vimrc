@@ -563,9 +563,11 @@ nnoremap <space>c  :LspHover<cr>
 nnoremap <space>cq :LspOutline<cr>
 nnoremap <space>cc :LspIncomingCalls<cr>
 nnoremap <space>cC :LspOutgoingCalls<cr>
-nnoremap <space>cd :LspDiagHere<cr>
+nnoremap <space>cd :LspDefinition<cr>
+nnoremap <space>cD :LspDeclaration<cr>
 nnoremap <space>ca :LspCodeAction<cr>
 nnoremap <space>cf :LspAutoFix<cr>
+nnoremap <space>cr :LspPeekReferences<cr>
 nnoremap [d :LspDiag prev<cr>
 nnoremap ]d :LspDiag next<cr>
 
